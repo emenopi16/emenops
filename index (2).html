@@ -1,0 +1,1225 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duesly - Student Dues Tracker</title>
+
+<style>
+:root {
+    --cream: #F7F5EC;
+    --cream-dark: #EFEDE2;
+    --sage: #879B82;
+    --sage-dark: #657B62;
+    --sage-light: #E6EDE2;
+    --white: #FFFFFF;
+    --text: #39483A;
+    --muted: #899287;
+    --border: #E5E6DC;
+    --red: #A5685E;
+    --red-light: #F3E1DD;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: var(--cream);
+    color: var(--text);
+}
+
+header {
+    background: var(--white);
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    color: var(--sage-dark);
+}
+
+.logo span {
+    color: var(--text);
+}
+
+header small {
+    color: var(--muted);
+}
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 30px auto;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h1 {
+    font-size: 27px;
+    margin-bottom: 7px;
+}
+
+.welcome p {
+    color: var(--muted);
+}
+
+nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+nav button {
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 11px 17px;
+    border-radius: 9px;
+    cursor: pointer;
+    color: var(--text);
+    font-weight: bold;
+}
+
+nav button.active,
+nav button:hover {
+    background: var(--sage);
+    color: white;
+    border-color: var(--sage);
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 22px;
+    border-radius: 14px;
+}
+
+.card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.card h2 {
+    font-size: 25px;
+    color: var(--sage-dark);
+    overflow-wrap: anywhere;
+}
+
+.panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 24px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+}
+
+.panel h2 {
+    font-size: 20px;
+    margin-bottom: 18px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.field {
+    margin-bottom: 15px;
+}
+
+.field label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.field input,
+.field select,
+.search-input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+}
+
+.field input:focus,
+.field select:focus,
+.search-input:focus {
+    border-color: var(--sage);
+}
+
+.btn {
+    border: none;
+    padding: 12px 17px;
+    border-radius: 8px;
+    background: var(--sage);
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    margin: 3px;
+}
+
+.btn:hover {
+    background: var(--sage-dark);
+}
+
+.btn-secondary {
+    background: var(--cream-dark);
+    color: var(--text);
+}
+
+.btn-secondary:hover {
+    background: var(--border);
+}
+
+.btn-danger {
+    background: var(--red);
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #874F46;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    width: 100%;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 760px;
+}
+
+th, td {
+    text-align: left;
+    padding: 13px 11px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+th {
+    color: var(--sage-dark);
+    background: var(--sage-light);
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.paid {
+    background: #E0EDDF;
+    color: #52734F;
+}
+
+.partial {
+    background: #F8EECF;
+    color: #967B36;
+}
+
+.unpaid {
+    background: var(--red-light);
+    color: var(--red);
+}
+
+.action-btn {
+    padding: 7px 10px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    margin: 2px;
+}
+
+.edit-btn {
+    background: var(--sage-light);
+    color: var(--sage-dark);
+}
+
+.delete-btn {
+    background: var(--red-light);
+    color: var(--red);
+}
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.toolbar input,
+.toolbar select {
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+}
+
+.toolbar input {
+    flex: 1;
+    min-width: 180px;
+}
+
+.toolbar select {
+    min-width: 140px;
+}
+
+.progress {
+    height: 10px;
+    background: var(--cream-dark);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.progress-bar {
+    height: 100%;
+    background: var(--sage);
+    border-radius: 20px;
+}
+
+.empty {
+    text-align: center;
+    padding: 25px;
+    color: var(--muted);
+}
+
+.summary-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.danger-zone {
+    border: 1px solid #E8C9C3;
+    background: #FFF9F7;
+    padding: 22px;
+    border-radius: 12px;
+}
+
+.danger-zone h2 {
+    color: var(--red);
+    margin-bottom: 10px;
+}
+
+.danger-zone p {
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+@media(max-width: 650px) {
+    header {
+        padding: 18px 5%;
+    }
+
+    .container {
+        width: 92%;
+        margin: 22px auto;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+
+    .welcome h1 {
+        font-size: 23px;
+    }
+
+    nav button {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Duesly<span>.</span></div>
+    <small>Student Membership & Event Dues Tracker</small>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h1>Welcome to Duesly!</h1>
+        <p>Manage student information and payment records easily.</p>
+    </div>
+
+    <nav>
+        <button class="active" onclick="showPage('dashboard', this)">Dashboard</button>
+        <button onclick="showPage('register', this)">Register</button>
+        <button onclick="showPage('payment', this)">Payment</button>
+        <button onclick="showPage('records', this)">Records</button>
+        <button onclick="showPage('summary', this)">Summary</button>
+        <button onclick="showPage('settings', this)">Settings</button>
+    </nav>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="page active">
+
+        <div class="cards">
+            <div class="card">
+                <p>Total Registered Students</p>
+                <h2 id="totalStudents">0</h2>
+            </div>
+
+            <div class="card">
+                <p>Total Expected Collection</p>
+                <h2 id="totalExpected">₱0.00</h2>
+            </div>
+
+            <div class="card">
+                <p>Total Collected</p>
+                <h2 id="totalCollected">₱0.00</h2>
+            </div>
+
+            <div class="card">
+                <p>Total Outstanding Balance</p>
+                <h2 id="totalBalance">₱0.00</h2>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Payment Status Overview</h2>
+
+            <div class="summary-line">
+                <span>Paid Students</span>
+                <strong id="paidCount">0</strong>
+            </div>
+
+            <div class="summary-line">
+                <span>Partial Payments</span>
+                <strong id="partialCount">0</strong>
+            </div>
+
+            <div class="summary-line">
+                <span>Unpaid Students</span>
+                <strong id="unpaidCount">0</strong>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Collection Progress</h2>
+            <p id="collectionText">0% collected</p>
+            <div class="progress">
+                <div class="progress-bar" id="collectionProgress" style="width:0%"></div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- REGISTER -->
+    <section id="register" class="page">
+
+        <div class="panel">
+            <h2>Register New Student</h2>
+
+            <form id="registerForm">
+                <div class="form-grid">
+
+                    <div class="field">
+                        <label>Student ID</label>
+                        <input type="text" id="studentId" placeholder="Enter Student ID" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Full Name</label>
+                        <input type="text" id="studentName" placeholder="Enter Full Name" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Year / Section</label>
+                        <input type="text" id="studentSection" placeholder="Example: BSIS 1A" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Total Payable Fee (₱)</label>
+                        <input type="number" id="studentFee" min="0.01" step="0.01" placeholder="Enter total fee" required>
+                    </div>
+
+                </div>
+
+                <button class="btn" type="submit">Register Student</button>
+            </form>
+        </div>
+
+    </section>
+
+    <!-- PAYMENT -->
+    <section id="payment" class="page">
+
+        <div class="panel">
+            <h2>Record Student Payment</h2>
+
+            <form id="paymentForm">
+
+                <div class="field">
+                    <label>Select Student</label>
+                    <select id="paymentStudent" required>
+                        <option value="">Choose a student</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Amount Paid (₱)</label>
+                    <input type="number" id="paymentAmount" min="0.01" step="0.01" placeholder="Enter payment amount" required>
+                </div>
+
+                <button class="btn" type="submit">Save Payment</button>
+
+            </form>
+        </div>
+
+    </section>
+
+    <!-- RECORDS -->
+    <section id="records" class="page">
+
+        <div class="panel">
+            <h2>Student Records</h2>
+
+            <div class="toolbar">
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search by Student ID or Name..."
+                    oninput="displayRecords()"
+                >
+
+                <select id="statusFilter" onchange="displayRecords()">
+                    <option value="All">All Status</option>
+                    <option value="Paid">Paid</option>
+                    <option value="Partial">Partial</option>
+                    <option value="Unpaid">Unpaid</option>
+                </select>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Section</th>
+                            <th>Total Fee</th>
+                            <th>Paid</th>
+                            <th>Balance</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="recordsBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- SUMMARY -->
+    <section id="summary" class="page">
+
+        <div class="panel">
+            <h2>Financial Summary</h2>
+
+            <div class="summary-line">
+                <span>Total Students</span>
+                <strong id="summaryStudents">0</strong>
+            </div>
+
+            <div class="summary-line">
+                <span>Total Expected Collection</span>
+                <strong id="summaryExpected">₱0.00</strong>
+            </div>
+
+            <div class="summary-line">
+                <span>Total Amount Collected</span>
+                <strong id="summaryCollected">₱0.00</strong>
+            </div>
+
+            <div class="summary-line">
+                <span>Total Remaining Balance</span>
+                <strong id="summaryBalance">₱0.00</strong>
+            </div>
+
+            <button class="btn" onclick="exportCSV()">Export Records to CSV</button>
+        </div>
+
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="settings" class="page">
+
+        <div class="panel">
+            <h2>Settings</h2>
+            <p>Manage your Duesly application and saved records.</p>
+        </div>
+
+        <div class="danger-zone">
+            <h2>Reset All Data</h2>
+
+            <p>
+                This option will permanently clear all registered students
+                and their payment records saved in this browser.
+                Use this only when you want to start with a completely
+                empty record system.
+            </p>
+
+            <button class="btn btn-danger" onclick="resetAllData()">
+                Reset All Data
+            </button>
+        </div>
+
+    </section>
+
+</div>
+
+<footer>
+    Duesly. Student Membership & Event Dues Tracker
+    <br>
+    Simple. Organized. Reliable.
+</footer>
+
+<script>
+
+// ===============================
+// DATA STORAGE
+// ===============================
+
+let students = [];
+
+try {
+    students = JSON.parse(localStorage.getItem("dueslyStudents")) || [];
+} catch (error) {
+    students = [];
+}
+
+function saveData() {
+    localStorage.setItem("dueslyStudents", JSON.stringify(students));
+
+    updateDashboard();
+    displayRecords();
+    updatePaymentDropdown();
+    updateSummary();
+}
+
+// ===============================
+// PAGE NAVIGATION
+// ===============================
+
+function showPage(pageId, button) {
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.getElementById(pageId).classList.add("active");
+
+    document.querySelectorAll("nav button").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    if (button) {
+        button.classList.add("active");
+    }
+
+    if (pageId === "records") {
+        displayRecords();
+    }
+
+    if (pageId === "payment") {
+        updatePaymentDropdown();
+    }
+}
+
+// ===============================
+// PAYMENT STATUS
+// ===============================
+
+function getStatus(student) {
+    if (student.paid >= student.fee) {
+        return "Paid";
+    }
+
+    if (student.paid > 0) {
+        return "Partial";
+    }
+
+    return "Unpaid";
+}
+
+function formatMoney(amount) {
+    return "₱" + Number(amount).toLocaleString("en-PH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+// ===============================
+// REGISTER STUDENT
+// ===============================
+
+document.getElementById("registerForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const id = document.getElementById("studentId").value.trim();
+    const name = document.getElementById("studentName").value.trim();
+    const section = document.getElementById("studentSection").value.trim();
+    const fee = Number(document.getElementById("studentFee").value);
+
+    if (!id || !name || !section || !Number.isFinite(fee) || fee <= 0) {
+        alert("Please enter valid student information.");
+        return;
+    }
+
+    const exists = students.some(student =>
+        student.id.toLowerCase() === id.toLowerCase()
+    );
+
+    if (exists) {
+        alert("Student ID already exists!");
+        return;
+    }
+
+    students.push({
+        id: id,
+        name: name,
+        section: section,
+        fee: fee,
+        paid: 0,
+        payments: []
+    });
+
+    saveData();
+
+    this.reset();
+
+    alert("Student successfully registered!");
+
+    showPage("records", document.querySelectorAll("nav button")[4]);
+});
+
+// ===============================
+// PAYMENT DROPDOWN
+// ===============================
+
+function updatePaymentDropdown() {
+    const dropdown = document.getElementById("paymentStudent");
+
+    dropdown.innerHTML = '<option value="">Choose a student</option>';
+
+    students.forEach(student => {
+        const option = document.createElement("option");
+        option.value = student.id;
+        option.textContent = student.name + " (" + student.id + ")";
+        dropdown.appendChild(option);
+    });
+}
+
+// ===============================
+// RECORD PAYMENT
+// ===============================
+
+document.getElementById("paymentForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const id = document.getElementById("paymentStudent").value;
+    const amount = Number(document.getElementById("paymentAmount").value);
+
+    const student = students.find(s => s.id === id);
+
+    if (!student) {
+        alert("Please select a valid student.");
+        return;
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Please enter a valid payment amount.");
+        return;
+    }
+
+    const balance = student.fee - student.paid;
+
+    if (amount > balance) {
+        alert("Payment exceeds the remaining balance of " + formatMoney(balance));
+        return;
+    }
+
+    student.paid += amount;
+
+    student.payments.push({
+        amount: amount,
+        date: new Date().toLocaleString()
+    });
+
+    saveData();
+
+    this.reset();
+
+    alert(
+        "Payment successfully recorded!\n" +
+        "Student: " + student.name + "\n" +
+        "Amount: " + formatMoney(amount) + "\n" +
+        "Remaining Balance: " + formatMoney(student.fee - student.paid)
+    );
+
+    if (confirm("Would you like to print a payment receipt?")) {
+        printReceipt(student, amount);
+    }
+});
+
+// ===============================
+// DISPLAY STUDENT RECORDS
+// ===============================
+
+function displayRecords() {
+    const tbody = document.getElementById("recordsBody");
+
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const filter = document.getElementById("statusFilter").value;
+
+    tbody.innerHTML = "";
+
+    const filtered = students.filter(student => {
+        const matchesSearch =
+            student.id.toLowerCase().includes(search) ||
+            student.name.toLowerCase().includes(search);
+
+        const matchesStatus =
+            filter === "All" || getStatus(student) === filter;
+
+        return matchesSearch && matchesStatus;
+    });
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" class="empty">No student records found.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    filtered.forEach(student => {
+        const balance = student.fee - student.paid;
+        const status = getStatus(student);
+
+        const row = document.createElement("tr");
+
+        const values = [
+            student.id,
+            student.name,
+            student.section,
+            formatMoney(student.fee),
+            formatMoney(student.paid),
+            formatMoney(balance)
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        const statusCell = document.createElement("td");
+        const badge = document.createElement("span");
+
+        badge.className = "status " + status.toLowerCase();
+        badge.textContent = status;
+
+        statusCell.appendChild(badge);
+        row.appendChild(statusCell);
+
+        const actionCell = document.createElement("td");
+
+        const editButton = document.createElement("button");
+        editButton.className = "action-btn edit-btn";
+        editButton.textContent = "Edit";
+        editButton.addEventListener("click", () => editStudent(student.id));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "action-btn delete-btn";
+        deleteButton.textContent = "Delete";
+        deleteButton.addEventListener("click", () => deleteStudent(student.id));
+
+        actionCell.appendChild(editButton);
+        actionCell.appendChild(deleteButton);
+
+        row.appendChild(actionCell);
+        tbody.appendChild(row);
+    });
+}
+
+// ===============================
+// EDIT STUDENT INFORMATION
+// ===============================
+
+function editStudent(id) {
+    const student = students.find(s => s.id === id);
+
+    if (!student) return;
+
+    const newIdInput = prompt("Enter corrected Student ID:", student.id);
+    if (newIdInput === null) return;
+
+    const newId = newIdInput.trim();
+
+    if (!newId) {
+        alert("Student ID cannot be empty.");
+        return;
+    }
+
+    const duplicate = students.some(s =>
+        s.id.toLowerCase() === newId.toLowerCase() && s !== student
+    );
+
+    if (duplicate) {
+        alert("Student ID already exists!");
+        return;
+    }
+
+    const newNameInput = prompt("Enter corrected Full Name:", student.name);
+    if (newNameInput === null) return;
+
+    const newName = newNameInput.trim();
+
+    if (!newName) {
+        alert("Name cannot be empty.");
+        return;
+    }
+
+    const newSectionInput = prompt("Enter corrected Year/Section:", student.section);
+    if (newSectionInput === null) return;
+
+    const newSection = newSectionInput.trim();
+
+    if (!newSection) {
+        alert("Section cannot be empty.");
+        return;
+    }
+
+    const newFeeInput = prompt("Enter corrected Total Payable Fee:", student.fee);
+    if (newFeeInput === null) return;
+
+    const newFee = Number(newFeeInput);
+
+    if (!Number.isFinite(newFee) || newFee <= 0 || newFee < student.paid) {
+        alert("Invalid fee. It cannot be lower than the amount already paid.");
+        return;
+    }
+
+    student.id = newId;
+    student.name = newName;
+    student.section = newSection;
+    student.fee = newFee;
+
+    saveData();
+
+    alert("Student information successfully updated!");
+}
+
+// ===============================
+// DELETE ONE STUDENT
+// ===============================
+
+function deleteStudent(id) {
+    const student = students.find(s => s.id === id);
+
+    if (!student) return;
+
+    const confirmation = confirm(
+        "Are you sure you want to remove " + student.name +
+        " from the records? Their payment history will also be deleted."
+    );
+
+    if (!confirmation) return;
+
+    students = students.filter(s => s.id !== id);
+
+    saveData();
+
+    alert("Student successfully removed!");
+}
+
+// ===============================
+// DASHBOARD
+// ===============================
+
+function updateDashboard() {
+    const totalStudents = students.length;
+
+    const expected = students.reduce((sum, s) => sum + s.fee, 0);
+    const collected = students.reduce((sum, s) => sum + s.paid, 0);
+    const balance = expected - collected;
+
+    const paid = students.filter(s => getStatus(s) === "Paid").length;
+    const partial = students.filter(s => getStatus(s) === "Partial").length;
+    const unpaid = students.filter(s => getStatus(s) === "Unpaid").length;
+
+    document.getElementById("totalStudents").textContent = totalStudents;
+    document.getElementById("totalExpected").textContent = formatMoney(expected);
+    document.getElementById("totalCollected").textContent = formatMoney(collected);
+    document.getElementById("totalBalance").textContent = formatMoney(balance);
+
+    document.getElementById("paidCount").textContent = paid;
+    document.getElementById("partialCount").textContent = partial;
+    document.getElementById("unpaidCount").textContent = unpaid;
+
+    const percentage = expected > 0 ? (collected / expected) * 100 : 0;
+
+    document.getElementById("collectionText").textContent =
+        percentage.toFixed(1) + "% collected";
+
+    document.getElementById("collectionProgress").style.width =
+        percentage + "%";
+}
+
+// ===============================
+// FINANCIAL SUMMARY
+// ===============================
+
+function updateSummary() {
+    const expected = students.reduce((sum, s) => sum + s.fee, 0);
+    const collected = students.reduce((sum, s) => sum + s.paid, 0);
+
+    document.getElementById("summaryStudents").textContent = students.length;
+    document.getElementById("summaryExpected").textContent = formatMoney(expected);
+    document.getElementById("summaryCollected").textContent = formatMoney(collected);
+    document.getElementById("summaryBalance").textContent =
+        formatMoney(expected - collected);
+}
+
+// ===============================
+// PRINT RECEIPT
+// ===============================
+
+function printReceipt(student, amount) {
+    const receipt = window.open("", "_blank");
+
+    if (!receipt) {
+        alert("Please allow pop-ups to print the receipt.");
+        return;
+    }
+
+    receipt.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Duesly Payment Receipt</title>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    padding: 30px;
+                    color: #39483A;
+                }
+                .receipt {
+                    max-width: 400px;
+                    margin: auto;
+                    border: 1px solid #ddd;
+                    padding: 25px;
+                    border-radius: 10px;
+                }
+                h1 { color: #657B62; }
+                p { margin: 12px 0; }
+                hr { border: 0; border-top: 1px solid #ddd; }
+            </style>
+        </head>
+        <body>
+            <div class="receipt">
+                <h1>Duesly.</h1>
+                <h3>Payment Receipt</h3>
+                <hr>
+                <p><strong>Student ID:</strong> ${escapeHTML(student.id)}</p>
+                <p><strong>Name:</strong> ${escapeHTML(student.name)}</p>
+                <p><strong>Section:</strong> ${escapeHTML(student.section)}</p>
+                <p><strong>Payment:</strong> ${formatMoney(amount)}</p>
+                <p><strong>Total Paid:</strong> ${formatMoney(student.paid)}</p>
+                <p><strong>Remaining Balance:</strong> ${formatMoney(student.fee - student.paid)}</p>
+                <p><strong>Date:</strong> ${escapeHTML(new Date().toLocaleString())}</p>
+                <hr>
+                <p>Thank you for your payment!</p>
+            </div>
+            <script>
+                window.onload = function() {
+                    window.print();
+                };
+            <\/script>
+        </body>
+        </html>
+    `);
+
+    receipt.document.close();
+}
+
+// ===============================
+// SAFE TEXT FOR RECEIPT
+// ===============================
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+// ===============================
+// EXPORT CSV
+// ===============================
+
+function exportCSV() {
+    if (students.length === 0) {
+        alert("No records available to export.");
+        return;
+    }
+
+    const rows = [
+        ["Student ID", "Full Name", "Year/Section", "Total Fee", "Amount Paid", "Balance", "Status"]
+    ];
+
+    students.forEach(student => {
+        rows.push([
+            student.id,
+            student.name,
+            student.section,
+            student.fee,
+            student.paid,
+            student.fee - student.paid,
+            getStatus(student)
+        ]);
+    });
+
+    const csv = rows.map(row =>
+        row.map(value =>
+            '"' + String(value).replace(/"/g, '""') + '"'
+        ).join(",")
+    ).join("\n");
+
+    const blob = new Blob([csv], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "Duesly_Student_Records.csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+// ===============================
+// RESET ALL DATA
+// ===============================
+
+function resetAllData() {
+    if (students.length === 0) {
+        alert("There are no records to reset.");
+        return;
+    }
+
+    const firstConfirm = confirm(
+        "WARNING!\n\nThis will delete ALL registered students and payment records.\n\nDo you want to continue?"
+    );
+
+    if (!firstConfirm) return;
+
+    const secondConfirm = prompt(
+        'To confirm, type RESET in capital letters:'
+    );
+
+    if (secondConfirm !== "RESET") {
+        alert("Reset cancelled. Your records are safe.");
+        return;
+    }
+
+    students = [];
+
+    localStorage.removeItem("dueslyStudents");
+
+    document.getElementById("registerForm").reset();
+    document.getElementById("paymentForm").reset();
+    document.getElementById("searchInput").value = "";
+    document.getElementById("statusFilter").value = "All";
+
+    saveData();
+
+    alert("All student and payment records have been cleared. Duesly is now empty.");
+    
+    showPage("dashboard", document.querySelectorAll("nav button")[0]);
+}
+
+// ===============================
+// INITIAL LOAD
+// ===============================
+
+updateDashboard();
+displayRecords();
+updatePaymentDropdown();
+updateSummary();
+
+</script>
+
+</body>
+</html>
